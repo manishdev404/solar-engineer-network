@@ -24,6 +24,8 @@ Log in on https://www.duckdns.org and add a name, for example `testabc-network`.
 
 Import the GitHub repository with `ui` as the root directory and `main` as the branch. Set these variables:
 
+Vercel publishes only commits whose email belongs to a GitHub account. Check it with `git config user.email`, or the deployment is blocked.
+
 | Name | Value |
 |---|---|
 | `NEXT_PUBLIC_BACKEND_URL` | `https://YOUR-NAME.duckdns.org` |
