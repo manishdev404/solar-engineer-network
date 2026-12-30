@@ -2,7 +2,7 @@ import { type Audience, goalSourcesSchema, type GoalSources, hasSources, type Kn
 import { db, maybe, must } from "../../../core/db/db";
 import { AppError } from "../../../core/errors/errors";
 import { districtSpellings } from "../../leads/placeFilter/placeFilter";
-import { type Choice, choose, type Company } from "../classify/classify";
+import { type Choice, choose, type Company, type Who } from "../classify/classify";
 import { busyCompanies, companiesIn, companiesOf } from "../companies/companies";
 import { sourceNames } from "../sources/sources";
 
@@ -58,11 +58,11 @@ const withAudience = async (goal: Goal, companies: Company[], choice: Choice, us
 });
 
 /** Keeps the order of the best ones with the run, so that the page, the campaign and the log always mean the same companies. */
-async function saveChoice(runId: string, { chosen, audience }: Result, others: Company[]): Promise<void> {
+async function saveChoice(runId: string, { chosen, audience, who }: Result, others: Company[]): Promise<void> {
   await maybe(db().from("run_leads").update({ rank: null }).eq("run_id", runId).not("rank", "is", null));
   const rows = [...chosen.map(({ id }, i) => ({ run_id: runId, business_id: id, rank: i + 1 as number | null })), ...others.map(({ id }) => ({ run_id: runId, business_id: id, rank: null }))];
   if (rows.length > 0) await maybe(db().from("run_leads").upsert(rows, { onConflict: "run_id,business_id" }));
-  await maybe(db().from("runs").update({ audience }).eq("id", runId));
+  await maybe(db().from("runs").update({ audience: { ...audience, who } }).eq("id", runId));
 }
 
 /** The first look of a goal: what we have already. Nothing is fetched, and no AI is asked. */
@@ -82,9 +82,17 @@ export async function pickBest(runId: string): Promise<{ picked: number; audienc
   return { picked: result.chosen.length, audience: result.audience };
 }
 
+/** Who is behind each number today. Nothing is saved. */
+export const divideAgain = async (runId: string): Promise<Who> => (await divide(await readGoal(runId))).who;
+
+async function choosePreview(sources: GoalSources): Promise<{ total: number; choice: Choice }> {
+  const [companies, busy] = await Promise.all([companiesOf(sources), busyCompanies()]);
+  return { total: companies.length, choice: choose(companies, { reliable: false, needs: [] }, busy, Number.MAX_SAFE_INTEGER) };
+}
+export const dividePreview = async (sources: GoalSources): Promise<Who> => (await choosePreview(sources)).choice.who;
+
 /** The numbers of chosen lists and maps, shown before a goal is started. */
 export async function previewAudience(sources: GoalSources): Promise<Audience> {
-  const [companies, busy] = await Promise.all([companiesOf(sources), busyCompanies()]);
-  const { classes } = choose(companies, { reliable: false, needs: [] }, busy, Number.MAX_SAFE_INTEGER);
-  return { total: companies.length, classes, asked: null, place: await sourceNames(sources), usedNearby: false };
+  const { total, choice: { classes } } = await choosePreview(sources);
+  return { total, classes, asked: null, place: await sourceNames(sources), usedNearby: false };
 }
