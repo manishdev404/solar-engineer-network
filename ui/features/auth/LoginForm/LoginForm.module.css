@@ -1,0 +1,27 @@
+.page { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; max-width: none; padding: 0; }
+.intro { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 48px clamp(32px, 5vw, 80px); background: #111; color: #fff; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.headline { max-width: 14em; margin: 0 0 16px; font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+.about { max-width: 440px; margin: 0 0 32px; color: #d6d6d6; }
+.steps { max-width: 440px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: 72px 1fr; padding: 14px 0; border-top: 1px solid #3a3a3a; }
+.steps span, .note { color: #bdbdbd; }
+.note { margin: 0; font-size: .85rem; }
+.panel { display: grid; place-items: center; padding: 48px 24px; background: #fff; }
+.form { width: 100%; max-width: 380px; }
+.form h1 { margin: 0; font-size: 2rem; letter-spacing: -.02em; }
+.form h1 + p { margin: 6px 0 28px; }
+.form label { margin: 18px 0 0; }
+.form input { padding: 12px; }
+.password { position: relative; margin-top: 6px; }
+.password input { width: 100%; padding-right: 68px; }
+.password button { position: absolute; inset: 4px 4px 4px auto; padding: 0 12px; border: 0; background: none; color: #555; font-size: .85rem; }
+.submit { width: 100%; margin: 24px 0 8px; padding: 12px; }
+
+@media (max-width: 800px) {
+  .page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .intro { gap: 20px; padding: 24px; }
+  .headline { margin: 0; font-size: 1.4rem; }
+  .steps, .about { display: none; }
+  .panel { place-items: start center; padding: 32px 24px; }
+}

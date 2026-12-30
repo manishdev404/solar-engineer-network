@@ -1,0 +1,20 @@
+.sidebar { position: sticky; top: 0; height: 100vh; min-width: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 4px; padding: 20px 10px; background: #111; color: #fff; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding: 0 6px; font-size: .8rem; font-weight: 600; line-height: 1.25; }
+.brand svg { flex: none; }
+.item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 6px; background: none; color: #bdbdbd; font-size: .9rem; text-align: left; text-decoration: none; }
+.item svg { flex: none; }
+.item:hover { background: #2a2a2a; color: #fff; }
+.item[aria-current] { background: #fff; color: #111; font-weight: 600; }
+.item:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.signOut { margin-top: auto; }
+
+/* 10% of the screen is too narrow for an icon beside its name, so the name goes below. */
+@media (max-width: 1500px) {
+  .sidebar { padding: 16px 6px; }
+  .brand, .item { flex-direction: column; gap: 4px; padding: 10px 2px; text-align: center; font-size: .75rem; }
+}
+/* On small screens there is room for the icons only. The names stay for screen readers. */
+@media (max-width: 900px) {
+  .sidebar { padding: 12px 3px; }
+  .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

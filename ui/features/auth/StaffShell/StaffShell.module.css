@@ -1,0 +1,2 @@
+.shell { display: grid; grid-template-columns: 10% 90%; min-height: 100vh; }
+.content { max-width: none; width: 100%; min-width: 0; margin: 0; padding: 18px clamp(10px, 1.6vw, 28px); }

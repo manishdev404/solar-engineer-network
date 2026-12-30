@@ -1,0 +1,5 @@
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 10px 0 8px; }
+.end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-left: auto; }
+.steps { display: flex; align-items: center; gap: 6px; }
+.size { display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+.bar .size select { display: inline-block; width: auto; margin: 0; }
