@@ -10,3 +10,6 @@ next-env.d.ts
 
 # The copy of the open map (Overture Maps). It is downloaded again when it is missing.
 .cache/
+
+# Screen recordings. They are too large for GitHub and stay on this computer.
+*.mp4
