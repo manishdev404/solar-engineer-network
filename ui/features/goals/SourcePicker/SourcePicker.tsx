@@ -5,7 +5,7 @@ import { KeptDetails } from "@/components/KeptDetails/KeptDetails";
 import { api } from "@/lib/api/api";
 import type { GoalSource } from "@/lib/types/types";
 import { useLoad } from "@/lib/useLoad/useLoad";
-import { AudienceNumbers } from "../AudienceNumbers/AudienceNumbers";
+import { AudienceBoxes } from "../AudienceBoxes/AudienceBoxes";
 import styles from "./SourcePicker.module.css";
 
 function Preview({ sources }: { sources: GoalSources }) {
@@ -13,7 +13,7 @@ function Preview({ sources }: { sources: GoalSources }) {
   if (!data) return error ? <ErrorText>{error}</ErrorText> : <p className="muted">Counting…</p>;
   return (
     <>
-      <AudienceNumbers audience={data} chosenLabel="Ready to invite" />
+      <AudienceBoxes audience={data} chosenLabel="Ready to invite" name={JSON.stringify(sources)} load={() => api.behindSources(sources)} />
       {data.classes.chosen === 0 && <p className="muted">No company of this choice is ready. Complete the missing data on the Failure list first, or choose another list.</p>}
     </>
   );

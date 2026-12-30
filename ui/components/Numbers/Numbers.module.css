@@ -3,5 +3,6 @@
 .numbers strong { display: block; font-size: 1.4rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .numbers span { color: #555; font-size: .8rem; }
 .numbers .main { background: #111; border-color: #111; color: #fff; } .numbers .main span { color: #d5d5d5; }
+.numbers button:hover { border-color: #111; } .numbers button.main:hover:enabled { background: #333; }
 .numbers button[aria-pressed=true] { outline: 2px solid #111; outline-offset: 1px; }
 .numbers .zero strong { color: #8a8a8a; }

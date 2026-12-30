@@ -3,7 +3,7 @@ import type { Audience, ChatMessage, CheckInput, completeBatchSchema, Dataset, D
 import type { z } from "zod";
 import { supabase } from "../supabase/supabase";
 import type {
-  CampaignGroup, DatasetRow, LeaderboardRow, LeadDetail, LeadEmail, EmailOption, SavedHandCheck, LeadRow, DatasetSample, GivenKit, TestCopy, GoalSource, LearningRound, Lesson, Registration, RunDetail, RunSummary, SegmentDetail, SendResult, Standing, Tester,
+  BehindNumbers, CampaignGroup, DatasetRow, LeaderboardRow, LeadDetail, LeadEmail, EmailOption, SavedHandCheck, LeadRow, DatasetSample, GivenKit, TestCopy, GoalSource, LearningRound, Lesson, Registration, RunDetail, RunSummary, SegmentDetail, SendResult, Standing, Tester,
 } from "../types/types";
 
 export class ApiError extends Error {
@@ -108,7 +108,13 @@ export const api = {
   saveFromMap: (chosen: SaveFromMap) => staff<{ runId: string }>("POST", "/map/save", chosen),
 
   goalSources: () => staff<{ lists: GoalSource[]; maps: GoalSource[] }>("GET", "/goal-sources"),
+  /** Goals that our own database can answer now. */
+  goalSuggestions: () => staff<string[]>("GET", "/goal-suggestions"),
+  behindGoal: (runId: string) => staff<BehindNumbers>("GET", `/runs/${runId}/companies`),
+  behindSources: (sources: GoalSources) => staff<BehindNumbers>("POST", "/goal-audience/companies", sources),
   goalAudience: (sources: GoalSources) => staff<Audience>("POST", "/goal-audience", sources),
+  /** Ends a failed goal with the companies that we have. */
+  useCurrentData: (runId: string) => staff("POST", `/runs/${runId}/use-current`),
   createCampaign: (runId: string) => staff("POST", `/runs/${runId}/campaign`),
 
   campaigns: () => staff<CampaignGroup[]>("GET", "/campaigns"),

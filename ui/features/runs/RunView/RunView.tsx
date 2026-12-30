@@ -3,6 +3,7 @@ import { continuationText } from "@testabc/shared";
 import { useParams } from "next/navigation";
 import { ErrorText } from "@/components/ErrorText/ErrorText";
 import { Loading } from "@/components/Loading/Loading";
+import { UseCurrentButton } from "@/features/goals/UseCurrentButton/UseCurrentButton";
 import { GoalResult } from "@/features/goals/GoalResult/GoalResult";
 import { ContinueButton } from "../ContinueButton/ContinueButton";
 import { NoNews } from "../NoNews/NoNews";
@@ -28,7 +29,7 @@ export function RunView() {
       <NoNews run={run} />
       <ErrorText>{error ?? (continuation || run.status === "completed" ? null : run.error)}</ErrorText>
       {run.status === "completed" && <PartialNote failures={failures} error={run.error} href={`/failures?runId=${id}`} />}
-      {continuation && <div className="card"><p>{continuationText(continuation)}</p><ContinueButton runId={id} onStarted={restart} /></div>}
+      {continuation && <div className="card"><p>{continuationText(continuation)}</p><ContinueButton runId={id} onStarted={restart} />{isGoal && run.plan && <UseCurrentButton runId={id} onDone={restart} />}</div>}
       {isGoal ? <GoalResult detail={detail} steps={steps} restart={restart} /> : <RunResults detail={detail} />}
       <RunLog runId={id} steps={steps} />
     </>

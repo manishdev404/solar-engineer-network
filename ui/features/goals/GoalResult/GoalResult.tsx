@@ -7,7 +7,7 @@ import type { RunDetail, Step } from "@/lib/types/types";
 import { useAction } from "@/lib/useAction/useAction";
 import { useOpenPage } from "@/lib/useOpenPage/useOpenPage";
 import { isRunning } from "@/features/runs/isRunning/isRunning";
-import { AudienceNumbers } from "../AudienceNumbers/AudienceNumbers";
+import { AudienceBoxes } from "../AudienceBoxes/AudienceBoxes";
 import { ChosenCompanies } from "../ChosenCompanies/ChosenCompanies";
 
 /** What a goal has now: how far it is, the companies, who was left out and why, and the campaign. */
@@ -46,7 +46,7 @@ export function GoalResult({ detail, steps, restart }: { detail: RunDetail; step
           {audience.usedNearby && <p className="muted">The district itself had too few, so its neighbours were used too.</p>}
         </>
       )}
-      {audience && !running && <AudienceNumbers audience={audience} chosenLabel="Chosen for this goal" />}
+      {audience && !running && <AudienceBoxes audience={audience} chosenLabel="Chosen for this goal" name={`${run.id}:${run.status}:${audience.classes.chosen}`} load={() => api.behindGoal(run.id)} />}
       {run.status === "completed" && campaigns.length === 0 && chosen > 0 && (
         <div className="row">
           <button className="primary" disabled={create.busy} onClick={() => void create.run(async () => { await api.createCampaign(run.id); restart(); })}>

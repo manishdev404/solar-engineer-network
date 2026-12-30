@@ -1,5 +1,5 @@
 import type {
-  Audience, CampaignMetrics, CheckInput, Continuation, Dataset, EditableField, ExtractedBusiness, FieldEdit, Language, LeadResponse, LearningInput, LessonArea, MemberGroup, MetricsRow, NextStep, RequiredField, Reward, SourceRecipe, Stage, Suggestion, Template, VersionText,
+  Audience, AudienceClass, CampaignMetrics, CheckInput, Continuation, Dataset, EditableField, ExtractedBusiness, FieldEdit, Language, LeadResponse, LearningInput, LessonArea, MemberGroup, MetricsRow, NextStep, RequiredField, Reward, SourceRecipe, Stage, Suggestion, Template, VersionText,
 } from "@testabc/shared";
 
 export type { Dataset };
@@ -125,6 +125,11 @@ export interface SegmentDetail {
 export interface TestCopy { id: string; name: string; emailed_at: string | null }
 /** `queued` is how many of the recorded ones are on their way to our test inbox. */
 export interface SendResult { recorded: number; queued: number; prepared: number; already: number; skipped: { name: string; reason: string }[] }
+/** The companies behind the numbers of a goal. `countedNow`: an older goal kept only the numbers. */
+export interface BehindNumbers {
+  countedNow: boolean;
+  companies: { id: string; name: string; district: string | null; state: string | null; website: string | null; trust_score: number | null; latest_verdict: string | null; group: AudienceClass; why: string | null }[];
+}
 export interface GoalSource { id: string; name: string; companies: number }
 /** What we know about a company that opens its registration link. */
 export interface KnownCompany {
