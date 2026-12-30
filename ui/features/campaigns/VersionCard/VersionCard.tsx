@@ -6,6 +6,7 @@ import type { Version } from "@/lib/types/types";
 import { useAction } from "@/lib/useAction/useAction";
 import { useKept } from "@/lib/useKept/useKept";
 import { useKeptForm } from "@/lib/useKeptForm/useKeptForm";
+import { VersionText } from "./VersionText";
 import styles from "./VersionCard.module.css";
 
 interface Shared { segmentId: string; version: Version; refresh: () => Promise<void> }
@@ -34,12 +35,7 @@ export function VersionCard({ segmentId, version, isChosen, isFull, choosing, on
   const [prompt, setPrompt, clearPrompt] = useKept(`version.prompt:${version.id}`, "");
   const { busy, error, run } = useAction(`version.regenerate:${version.id}`);
   return (
-    <article className={`card ${styles.card} ${isChosen ? styles.chosen : ""}`}>
-      <div><strong>Version {version.number}</strong><div className="muted">Reason to join: {version.angle}</div></div>
-      {version.prompt && <div className="muted">Written again for: “{version.prompt}”</div>}
-      {version.written_by === "person" && <div className="muted">Edited by hand</div>}
-      <div className={styles.subject}>{version.subject}</div>
-      <p className={styles.body}>{version.body}</p>
+    <VersionText version={version} isChosen={isChosen}>
       <div className={styles.actions}>
         <button className="primary" disabled={choosing || busy} onClick={onChoose}>{isChosen ? "Use again" : "Use this email"}</button>
         <KeptDetails name={`version.again:${version.id}`} title="Write it again"><form onSubmit={(event) => { event.preventDefault(); void run(async () => { await api.regenerate(segmentId, version.id, prompt); clearPrompt(); await refresh(); }); }}>
@@ -51,6 +47,6 @@ export function VersionCard({ segmentId, version, isChosen, isFull, choosing, on
         <ErrorText>{error}</ErrorText>
         <EditByHand segmentId={segmentId} version={version} refresh={refresh} disabled={isFull} />
       </div>
-    </article>
+    </VersionText>
   );
 }

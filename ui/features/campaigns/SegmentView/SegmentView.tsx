@@ -5,16 +5,17 @@ import { Loading } from "@/components/Loading/Loading";
 import { Tabs } from "@/components/Tabs/Tabs";
 import { api } from "@/lib/api/api";
 import { useEvery } from "@/lib/useEvery/useEvery";
-import { useKept } from "@/lib/useKept/useKept";
+import { useKept, useKeptInMemory } from "@/lib/useKept/useKept";
 import { useLoad } from "@/lib/useLoad/useLoad";
 import { ConversationView } from "../ConversationView/ConversationView";
 import { DecisionPanel } from "../DecisionPanel/DecisionPanel";
 import { MemberPanel } from "../MemberPanel/MemberPanel";
 import { MessagePanel } from "../MessagePanel/MessagePanel";
 import { OfferPanel } from "../OfferPanel/OfferPanel";
+import { PastStep } from "../PastStep/PastStep";
 import { ResultsPanel } from "../ResultsTable/ResultsPanel";
 import { SendPanel } from "../SendPanel/SendPanel";
-import { StageLine } from "../StageLine/StageLine";
+import { StageLine, stepOf } from "../StageLine/StageLine";
 import { isOnItsWay } from "../Timeline/Timeline";
 import { VersionChooser } from "../VersionChooser/VersionChooser";
 import { AboutPanel } from "./AboutPanel";
@@ -32,11 +33,17 @@ export function SegmentView({ id, audience, onChanged }: { id: string; audience:
   const { data, error, reload } = useLoad(`segment:${id}`, () => api.segment(id));
   const [edits, setEdits, clearEdits] = useKept<SegmentEdits>(`segment.edits:${id}`, {});
   const [part, setPart] = useKept<Part | "">(`segment.tab:${id}`, "");
+  // Only what a person looks at. The segment itself never goes back, and a refresh opens the step of now.
+  const [past, setPast, closePast] = useKeptInMemory<number | null>(`segment.step:${id}`, null);
   useEvery(LOOK_AGAIN_MS, data?.campaign.stage === "sent", () => Promise.all([reload(), onChanged()]));
   useEvery(QUEUE_LOOK_MS, data?.members.some(({ sent }) => sent.some(isOnItsWay)) ?? false, reload);
   if (!data) return <Loading error={error} />;
   const { campaign, members, templates } = data;
   const { stage } = campaign;
+  const now = stepOf(stage);
+  const viewed = past !== null && past < now ? past : now;
+  const stageLine = <StageLine stage={stage} viewed={viewed} onView={(step) => (step < now ? setPast(step) : closePast())} />;
+  if (viewed < now) return <>{stageLine}<ErrorText>{error}</ErrorText><PastStep detail={data} step={viewed} onBack={closePast} /></>;
   const refresh = async () => { await Promise.all([reload(), onChanged()]); };
   const isDraft = stage === "review";
   const wasSent = ["sent", "ended"].includes(stage);
@@ -54,7 +61,7 @@ export function SegmentView({ id, audience, onChanged }: { id: string; audience:
   const open = parts.find(({ value }) => value === part)?.value ?? (wasSent ? "companies" : "email");
   return (
     <>
-      <StageLine stage={stage} />
+      {stageLine}
       {campaign.reject_reason && <p className="error">Rejected: {campaign.reject_reason}</p>}
       <ErrorText>{error}</ErrorText>
       <DecisionPanel campaign={campaign} edits={edits} unsaved={unsaved} refresh={refresh} onSaved={async () => { await refresh(); clearEdits(); }} onDropped={clearEdits} />

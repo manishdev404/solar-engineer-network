@@ -1,0 +1,5 @@
+.list { margin: 10px 0; padding: 0; list-style: none; border: 1px solid #ddd; border-radius: 8px; background: #fff; }
+.list li { padding: 8px 12px; border-top: 1px solid #e3e3e3; }
+.list li:first-child { border-top: 0; }
+.list summary { cursor: pointer; }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; }
