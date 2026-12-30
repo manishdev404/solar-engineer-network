@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>App walkthrough</title><link rel="stylesheet" href="style.css"><style>figure img { border: .3mm solid #d9dce0; border-radius: 1mm; } .phones { display: flex; justify-content: center; gap: 6mm; } .phones img { width: 40mm; }</style></head><body>
+<h1>App walkthrough</h1>
+<p class="lead">The way from a typed goal to a new member, page by page. The pictures are from the live site on 30 December 2026.</p>
+<table><tr><th style="width:26%">Part</th><th>Where it runs</th></tr>
+<tr><td>Screens</td><td>https://solar-engineer-network.vercel.app (Vercel). Staff pages need a login</td></tr>
+<tr><td>Backend and AI</td><td>One small AWS server in Mumbai. Only the backend can be reached from outside</td></tr>
+<tr><td>Data</td><td>Supabase: Postgres, login and the uploaded files</td></tr></table>
+<div class="facts"><div class="key"><b>129</b>real companies, each with a source</div><div><b>105</b>with all details, on the Leads page</div><div><b>24</b>on the Failure list, with what is missing</div><div><b>52</b>first emails, all to our own test inbox</div></div>
+<p class="small">"Test ABC" is a made-up name. No real company is contacted. Phone numbers, emails, street addresses and names of people are blurred in the pictures.</p>
+
+<h2>1. Data extraction: read a government list</h2>
+<p>A person adds a PDF, Word, Excel, CSV or HTML file, or a web address. The AI reads every entry, and code checks that each value is really in the text. The Telangana vendor list had 126 entries. They became 82 companies, because the same company is saved only once.</p>
+<figure><img src="screens/data.png" alt="Data extraction page with the Telangana vendor list" style="width:88%"><figcaption>"Partial success" means that the list was read to the end, but some companies still miss details.</figcaption></figure>
+
+<h2>2. Map extraction: more companies from the open map</h2>
+<p>A person chooses a state and a district, and sees the solar companies there from Overture Maps, which is open data. Each one is marked as new or already known. Only the chosen ones are saved, completed and scored. On 30 December we added 25 this way, from Hyderabad, Sangareddy, Mancherial, Mahabubnagar and Visakhapatnam.</p>
+
+<div class="page"></div>
+<h2 style="margin-top:0">3. Failure list: nothing is hidden, and nothing is made up</h2>
+<p>A company that still misses a detail stays here. The page says what is missing and where we looked. <b>Look again</b> repeats the search.</p>
+<figure><img src="screens/failures.png" alt="Failure list with the missing details of each company" style="width:92%"></figure>
+<h2>4. Leads: the complete companies</h2>
+<p>Each company has a trust score, a verdict and a status. The numbers at the top are also filters.</p>
+<figure><img src="screens/leads.png" alt="Leads page with scores and statuses" style="width:92%"></figure>
+
+<div class="page"></div>
+<h2 style="margin-top:0">5. One company: the proof behind the score</h2>
+<p>Every value names its source. "Why this score" shows the five checks. An unknown check stays "unknown": here the registration, because the GST search has a CAPTCHA and we do not go around it. Code calculates the score, not the AI.</p>
+<figure><img src="screens/lead.png" alt="Page of one company with its details, profile and checks" style="width:92%"></figure>
+<h2>6. Goals: one sentence starts the work</h2>
+<p>The system looks in our own database first, then fetches what is missing. This goal asked for 20 and found 2 that were good enough. The page says so and counts why the others were left out. The log shows every step with its time and cost.</p>
+<figure><img src="screens/goalrun.png" alt="Page of the Warangal goal with two chosen companies and the log" style="width:88%"></figure>
+
+<div class="page"></div>
+<h2 style="margin-top:0">7. Campaigns: a person chooses and approves</h2>
+<p>The AI makes two or three segments and about six emails. A person picks one for each segment, can edit it or ask for another version, and approves. Only then can it be sent. The Rs 1,000 for each engineer and the Rs 50,000 in all are checked in the database.</p>
+<figure><img src="slides/choose.png" alt="Two versions of an email to choose from" style="width:62%"><figcaption>Choosing an email. This picture shows made-up companies from a test database.</figcaption></figure>
+<figure><img src="screens/campaigns.png" alt="Campaigns page with two campaigns" style="width:86%"><figcaption>Two campaigns with 52 companies. The answers were written by us, from our own inbox.</figcaption></figure>
+<figure><img src="screens/campaign.png" alt="One campaign with the answer and next step of each company" style="width:86%"><figcaption>Inside a campaign: the answer of each company and what comes next.</figcaption></figure>
+
+<div class="page"></div>
+<h2 style="margin-top:0">8. The invited person: a page on the phone</h2>
+<p>The private link opens a page in English, Telugu, Marathi or Hindi. The person checks the details and gives consent. After that they have points and a referral code. Opting out is on the same page.</p>
+<figure><div class="phones"><img src="slides/register.png" alt="Registration page"><img src="slides/registered.png" alt="Page after registering"></div><figcaption>Made-up company from a test database.</figcaption></figure>
+<h2>9. Leaderboard</h2>
+<p>It shows only the display name, district, points and benefit. It never shows a phone number or an address.</p>
+<figure><img src="screens/leaderboard.png" alt="Leaderboard with one test member" style="width:80%"><figcaption>One test entry has joined so far. Members also have a group chat.</figcaption></figure>
+
+<div class="page"></div>
+<h2 style="margin-top:0">10. Learning: what to do better next time</h2>
+<p>The AI makes short lessons from the results and from corrections by the team. Each one shows the numbers behind it, and a person can switch it off. No lesson can change a budget, a score or an approval.</p>
+<figure><img src="screens/learning.png" alt="Learning page with the lessons in use" style="width:86%"><figcaption>These lessons come from our own test answers, so they show that the step works, not what real engineers want.</figcaption></figure>
+<h2>11. Joining kit</h2>
+<p>Every partner gets the same kit. It costs Rs 954 with delivery, which is under the limit of Rs 1,000. The price is only for the team.</p>
+<figure><img src="screens/kit.png" alt="Joining kit with its items and prices" style="width:76%"></figure>
+</body></html>

@@ -2,7 +2,9 @@
 
 An operations manager types a goal. The system looks in its own database, finds more real solar businesses on the web, removes duplicates, checks and scores them, and drafts campaigns. A person approves them.
 
-The documents of the assignment are in `docs/`: the product and design note, the AI report, the database design, the AI agent design and the slides.
+The documents of the assignment are in `docs/`: the product and design note, the AI report, the database design, the AI agent design, the app walkthrough with screenshots, and the slides.
+
+Live: https://solar-engineer-network.vercel.app (staff login needed).
 
 **This app never writes to a real company.** Every email goes to one address, our own test inbox in `SEND_TO_EMAILS`. The function that sends has no parameter for a recipient, so no code and no address from a page can change that. `backend/test/onlyOurInbox` fails if a second place in the project can send. Without the setting, nothing is sent at all.
 
@@ -32,6 +34,7 @@ A run that went to its end is a success, also when steps 3 to 5 could not finish
 
 - **Extract again** makes a new run. It reads everything again and uses AI credit again.
 - **Continue from failure** goes on in the same run, at the step that failed, and skips everything that is finished. If the prompt, the files, the web address or the page layout changed since, it starts at step 1 and writes the reason in the log. Each click allows the list the AI cost limit once more.
+- **Continue with the current data** is only for a goal. It ignores the failure and ends the goal with the companies we have, without AI. If none has enough proof, it takes complete ones without it, and the log says so.
 
 ## First use
 
@@ -41,7 +44,7 @@ The sidebar has nine tabs. The leaderboard, the group chat and the registration 
 2. **Map extraction:** choose a state, a district and, if you want, a PIN code. It lists the solar companies there from the open map, and says for each one if it is new, already ours, or has the phone or email of a company we have. Tick the ones you want and press **Save**. Only then are they stored, completed and scored.
 3. **Failure list:** the companies that still miss a phone, email, address, district, state, PIN code or score after all of that, with everything we do have. **Look again** repeats the search for the companies that the filters show. A company moves to Leads by itself once it is complete.
 4. **Leads:** the complete ones, with filters for the status, name, mobile number, state, district, PIN code, address, verdict, answer, government list and run. The page of a company shows its numbers, details, profile, contracts, map, customer reviews, conversation, and the proof for all of it. The conversation starts with four emails to choose from: two in English and two in the language of the company. After the first one is sent, the follow-up is written from what they answer. Emails that a campaign sent are in the same conversation.
-5. **Goals:** type a goal, such as "Find 20 reliable solar installers near Warangal and get them to join us". Search everywhere, or choose finished lists and map extractions; then the numbers of that group are shown before you start. The page of a goal shows what we had already, what is being fetched, the chosen companies, and why others were left out. Test entries and the joining kit are linked at the top.
+5. **Goals:** choose one of the suggestions, which are places with companies that are ready now, or type a goal, such as "Find 20 reliable solar installers near Warangal and get them to join us". Search everywhere, or choose finished lists and map extractions; then the numbers of that group are shown before you start. The page of a goal shows what we had already, what is being fetched, the chosen companies, and why others were left out. Test entries and the joining kit are linked at the top.
 6. **Campaigns:** one entry for each goal with a campaign, with the numbers of partners, not sent, no response, undecided or asking, interested, joined and declined. A company and its test copy count as one. The status follows what they wrote last. The page of a campaign shows what to do next, and one part at a time: conversations, first email, companies, offer, results and the reasons behind it.
 7. **Leaderboard**, 8. **Group chat** and 9. **Learning**, which shows the lessons that the AI has made from results and corrections.
 
@@ -176,7 +179,7 @@ Data: All India Pincode Directory, Department of Posts, Government of India, fro
 ## Deploy
 
 - `ui` on Vercel, with `ui` as the root directory.
-- `backend` and `ai` on a host that keeps running, such as Railway or Render. Install from the repository root, then start with `npm start -w backend` and `npm start -w ai`.
+- `backend` and `ai` on a server that keeps running. Ours is one small AWS server: `deploy/aws/README.md` has the steps. Any other host works too: install from the repository root, then start with `npm start -w backend` and `npm start -w ai`.
 - Links to uploaded lists use the address in `UI_URL`. If companies were saved on your own computer, correct their links once, after the move, in the Supabase SQL editor (put your address in):
 
 ```sql

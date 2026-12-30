@@ -3,7 +3,7 @@
 <p class="lead">One agent, built with LangGraph.js, takes a goal through seven steps. The AI understands and writes. Code proves, counts and decides. A person approves.</p>
 <figure><img src="diagrams/graph.svg" alt="The seven steps"><figcaption>Yellow steps use AI or the web. Gray steps are plain code.</figcaption></figure>
 <h2>Why one agent</h2>
-<p>The work always has the same order, and each step needs the result of the one before. Several agents that talk to each other would cost more, fail in more ways, and be harder to explain. We get speed in another way: inside a step, up to 10 companies are worked on at the same time.</p>
+<p>The work always has the same order, and each step needs the result of the one before. Several agents that talk to each other would cost more, fail in more ways, and be harder to explain. We get speed in another way: inside a step, several companies are worked on at the same time (4 on our small server, 10 by default).</p>
 <h2>The seven steps</h2>
 <table><tr><th style="width:12%">Step</th><th style="width:44%">What it does</th><th>If something is wrong</th></tr>
 <tr><td>plan</td><td>AI turns the goal into number, districts, neighbours, wishes and searches. Code checks each answer against our list of districts</td><td>Another state, no place, over 50, or not about solar: it stops and says why. "Near" without neighbours: it asks once more</td></tr>
@@ -60,5 +60,5 @@
 <p>After a campaign, the AI gets the counts of the test entries (sent, opened, joined, ignored, opted out) and suggests one to three changes, each with the number behind it and how to see if it worked. Under 30 people, code labels it "early signal, small sample". The next campaign gets these suggestions, and the log says which one it used.</p>
 <p>The system also makes short lessons from corrections by the team. Code checks each lesson: none can change a limit, a score or an approval, and a person can switch one off.</p>
 <h2>How it is tested</h2>
-<p>663 automated tests pass, without any key: 118 for the shared rules, 279 for the backend (with the real migrations on a real Postgres engine) and 266 for the AI service (with fake model answers). They cover the offer limits, the score, duplicates, attacks from pages, and that an email can only reach our own inbox. Tests with fake answers do not show if a real model writes well. That needs the hand check in the AI report.</p>
+<p>678 automated tests pass, without any key: 118 for the shared rules, 292 for the backend (with the real migrations on a real Postgres engine) and 268 for the AI service (with fake model answers). They cover the offer limits, the score, duplicates, attacks from pages, and that an email can only reach our own inbox. Tests with fake answers do not show if a real model writes well. That needs the hand check in the AI report.</p>
 </body></html>
