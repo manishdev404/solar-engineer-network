@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Database design</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>Database design</h1>
+<p class="lead">One Postgres database (Supabase) with 30 tables and 2 views. It stores companies with their proof, campaigns with every version, and members with their consent. It also enforces the rules that must never break.</p>
+<div class="facts"><div class="key"><b>Rs 1,000</b>at most for each engineer, enforced here</div><div><b>Rs 50,000</b>at most in all, enforced here</div><div><b>9</b>triggers guard money, sending and approval</div><div><b>17</b>migrations, in <code>supabase/migrations</code></div></div>
+<h2>Ideas behind it</h2>
+<ul><li><b>Proof is stored next to the value.</b> Every source of a company is a row with its link and its words. If two sources disagree, both stay.</li>
+<li><b>A company and its contracts are separate.</b> The same company in five lists is one lead with five contracts.</li>
+<li><b>Nothing is overwritten that a person may ask about.</b> Scores, email versions, logs and approvals are added as new rows.</li>
+<li><b>Missing is empty.</b> An unknown value is <code>null</code>, never a guess.</li>
+<li><b>The database does not trust the code.</b> Limits and approvals are triggers, so a bug or a wrong prompt cannot get past them.</li></ul>
+<h2>1. Companies and their proof</h2>
+<figure><img src="diagrams/er-companies.svg" alt="Tables for companies" style="max-height:130mm"><figcaption>The fork shows the "many" side: one company has many sources. Only the main columns are shown.</figcaption></figure>
+<table style="break-before:page"><tr><th style="width:25%">Table</th><th>What it holds</th></tr>
+<tr><td>data_sources</td><td>A government list: its files or address, its department and state, and how to read it (<code>recipe</code>)</td></tr>
+<tr><td>businesses</td><td>One row for each company. <code>is_test</code> marks test entries. <code>merged_into</code> points to the company that replaced a duplicate, so old links still work. <code>copy_of</code> points from a test copy to its real company</td></tr>
+<tr><td>business_sources</td><td>Where each value came from: link, words on the page, and the values as they were read</td></tr>
+<tr><td>contracts</td><td>An entry of a government list. <code>evidence_hash</code> stops the same entry from being saved twice</td></tr>
+<tr><td>checks</td><td>The answer to one of five questions: pass, fail or unknown. A pass or a fail needs a source link; the table refuses it without one. A check by a person wins over the AI</td></tr>
+<tr><td>score_history</td><td>Every score with its reasons. It cannot hold a score together with "not enough evidence"</td></tr>
+<tr><td>duplicate_candidates</td><td>Two companies that may be one. A person decides: merge or different</td></tr>
+<tr><td>hand_checks</td><td>What the AI said, and if a person found it right</td></tr>
+<tr><td>lead_emails</td><td>The conversation with one company, also the emails of a campaign. Real companies can only have drafts. What was sent is on the test copy, and the page of the company shows it. It is also the queue: <code>delivery</code> says if an email waits, was sent or failed</td></tr>
+<tr><td>lead_email_options</td><td>The four first emails to choose from: number 1 and 2, in English and in the language of the company</td></tr></table>
+
+<h2>2. Goals and campaigns</h2>
+<figure><img src="diagrams/er-campaigns.svg" alt="Tables for goals and campaigns"><figcaption>One goal has two or three campaigns, one for each segment.</figcaption></figure>
+<table><tr><th style="width:25%">Table</th><th>What it holds</th></tr>
+<tr><td>runs</td><td>A typed goal or the reading of a list, with its plan, the chosen sources, and how many companies were left out and why</td></tr>
+<tr><td>run_steps</td><td>The log: each step with its result, model, tokens, cost and time</td></tr>
+<tr><td>run_leads</td><td>The companies of a goal. <code>rank</code> is the place of a chosen one; empty means not chosen</td></tr>
+<tr><td>campaigns</td><td>One segment: why these companies, the offer and its cost, the status, who approved it and when</td></tr>
+<tr><td>campaign_versions</td><td>The base emails to choose from. A new prompt or an edit adds a version; the old one stays</td></tr>
+<tr><td>campaign_templates</td><td>The final first email, in English and one regional language. A follow-up is in <code>lead_emails</code>, because it is written for one company</td></tr>
+<tr><td>campaign_members</td><td>A company in a segment, with its private link (<code>token</code>), status and answer</td></tr>
+<tr><td>messages, message_events</td><td>What was recorded as sent or prepared, and what happened: opened, joined, ignored, opted out</td></tr>
+<tr><td>learnings</td><td>The results of a campaign and the changes the AI suggests</td></tr></table>
+
+<h2>3. Members, points and gifts</h2>
+<figure><img src="diagrams/er-members.svg" alt="Tables for members" style="max-height:78mm"></figure>
+<table><tr><th style="width:25%">Table</th><th>What it holds</th></tr>
+<tr><td>registrations</td><td>The private link of a company to the registration page</td></tr>
+<tr><td>members</td><td>A person who joined, with the exact consent text they accepted and the time</td></tr>
+<tr><td>point_events</td><td>Each reason for points, once. The total is always a sum, never a stored number</td></tr>
+<tr><td>rewards_issued, kits_given</td><td>What a member got and what it cost</td></tr>
+<tr><td>joining_kit</td><td>One row: the items of the kit. The database adds up the price</td></tr>
+<tr><td>chat_messages</td><td>The group chat of members and the team</td></tr>
+<tr><td>leaderboard (view)</td><td>Display name, district, points and position. It has no phone, email or address, so none can be shown by mistake</td></tr></table>
+<p><b>Other tables:</b> <code>audit_log</code> (who did what and when), <code>learning_rounds</code> and <code>lessons</code> (short lessons for the prompts, each with its reason), and the view <code>dataset_numbers</code> (counts for each list).</p>
+
+<h2>Rules that the database enforces</h2>
+<table><tr><th style="width:31%">Rule</th><th style="width:33%">Where</th><th>Error code</th></tr>
+<tr><td>At most Rs 1,000 for one engineer</td><td>campaigns, joining_kit, kits_given, rewards_issued</td><td><code>OVER_PER_ENGINEER_LIMIT</code></td></tr>
+<tr><td>At most Rs 50,000 in all</td><td>campaigns, kits_given</td><td><code>OVER_TOTAL_BUDGET</code></td></tr>
+<tr><td>A campaign starts as a draft, and only an approved one is sent</td><td>campaigns, messages</td><td><code>CAMPAIGN_MUST_START_AS_DRAFT</code>, <code>NOT_APPROVED</code></td></tr>
+<tr><td>Approved texts and offers cannot change</td><td>campaigns, campaign_templates</td><td><code>APPROVED_CAMPAIGN_IS_LOCKED</code></td></tr>
+<tr><td>A real company never gets a message</td><td>messages, lead_emails</td><td><code>REAL_BUSINESS_CANNOT_BE_MESSAGED</code></td></tr>
+<tr><td>Nobody who opted out gets one</td><td>messages, lead_emails</td><td><code>OPTED_OUT</code></td></tr></table>
+<div class="box"><b>Two approvals at the same moment.</b> Both would see enough money left. So the triggers take one lock (<code>pg_advisory_xact_lock</code>) before they add up. The second approval waits, sees the new sum, and is refused if it is too much.</div>
+
+<h2>How a company is saved</h2>
+<ol><li>The AI service sends a record with its link and its words. It cannot write to the tables itself.</li>
+<li>The backend checks the record and brings phone, GSTIN, PIN code and name into one form.</li>
+<li>It looks for the same company. This is code only:</li></ol>
+<table><tr><th style="width:52%">What is the same</th><th>What happens</th></tr>
+<tr><td>GSTIN</td><td>One company</td></tr><tr><td>Phone or email, and a similar name</td><td>One company, also in another district</td></tr>
+<tr><td>Phone or email, but another name or another GSTIN</td><td>Two companies, and a person decides</td></tr><tr><td>Only a similar name</td><td>Two companies</td></tr></table>
+<ol start="4"><li>Empty fields are filled. A different phone, GSTIN or PIN code is kept too, and the company is marked "needs review".</li></ol>
+
+<h2>Who can read and write</h2>
+<table><tr><th style="width:31%">Who</th><th>Access</th></tr>
+<tr><td>Browser</td><td>None. Row level security is on for all tables and there is no rule that opens one. The browser uses Supabase only to log in</td></tr>
+<tr><td>Backend</td><td>All tables, with the service key. It is the only one that has it</td></tr>
+<tr><td>AI service</td><td>Only its own schema <code>langgraph</code>, for the saved state of a run. Everything else goes through the backend</td></tr>
+<tr><td>Invited person</td><td>Only what their private link shows</td></tr></table>
+<h2>Privacy and growth</h2>
+<ul><li>There is no column for Aadhaar, PAN or bank details, and lines with them are not kept in the notes.</li>
+<li>All collected data can be deleted with one script, 30 days after the review. It is in the README.</li>
+<li>There are 75 indexes, also for similar names. For 1,00,000 companies the first table to split is <code>run_steps</code>, by month, because the log grows fastest.</li></ul>
+</body></html>

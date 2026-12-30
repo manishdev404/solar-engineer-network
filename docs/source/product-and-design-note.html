@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Product and design note</title><link rel="stylesheet" href="style.css"><style>table { font-size: 8.5pt; } th, td { padding: 1.05mm 2mm; }</style></head><body style="font-size:9.4pt">
+<h1>Engineer Network: product and design note</h1>
+<p class="lead">A typed goal such as "Find 20 reliable solar installers near Warangal and get them to join us" becomes a checked list of real companies and a campaign that a person approves.</p>
+<p class="small">Take-home assignment for Claro Energy. The app speaks for a made-up company, "Test ABC", so no screen or message can look as if it comes from Claro. No company is ever contacted: every email goes to our own test inbox, and only test entries can join.</p>
+<div class="facts"><div class="key"><b>104</b>real companies, each with a source</div><div><b>126</b>entries in a Telangana vendor list, merged to 82 companies</div><div><b>28</b>companies with three or more answered checks</div><div><b>14 / 14 / 76</b>strong / needs review / not enough evidence</div></div>
+
+<h2>Who uses it</h2>
+<table><tr><th style="width:26%">User</th><th>What they need</th><th>What they get</th></tr>
+<tr><td>Operations manager</td><td>Partners in one district, soon, without reading PDFs</td><td>One text box. The page shows what we have already, what is being fetched, who was left out and why</td></tr>
+<tr><td>The same team as approver</td><td>To trust the result, or to change it</td><td>The proof for every value, the reasons for every score, and texts they can edit, regenerate or reject</td></tr>
+<tr><td>Contractor or freelancer</td><td>To see quickly what is in it for them</td><td>A phone page in four languages with the offer, their details filled in, consent, and a way to opt out</td></tr></table>
+
+<h2>Decisions</h2>
+<ul><li><b>The database comes first.</b> A goal looks at our own companies before it fetches anything. That is faster, free, and never pays twice for one company.</li>
+<li><b>Fewer, but true.</b> If 6 of 20 are ready, the page says 6. It does not fill the list with weak ones.</li>
+<li><b>"Not enough evidence" is a normal result.</b> 76 of 104 companies have it today. A missing record on an old list proves nothing against a company.</li>
+<li><b>One base email for a segment.</b> The AI writes about six in all; a person picks one for each segment. Code adds the name, the private link and the way to opt out. So a person approves the exact words, not a sample.</li>
+<li><b>A follow-up answers what the company said.</b> It is written after the first email, from the whole conversation. A yes gets the way to register, a question gets its answer, and a no gets nothing.</li>
+<li><b>The same joining kit for every partner</b> (Rs 954, under the limit of Rs 1,000). Its price is never shown. With Rs 50,000 this covers 52 engineers, and the system says so before it writes.</li>
+<li><b>A lead is a company, not a contract.</b> A company found in several lists is one lead with several contracts.</li></ul>
+
+<h2>What we cut, and why</h2>
+<table><tr><th style="width:34%">Cut</th><th>Why</th></tr>
+<tr><td>Writing to real companies</td><td>It is the biggest risk. A test copy stands in for each company, and its email comes to our own inbox. The function that sends takes no recipient.</td></tr>
+<tr><td>A follow-up written in advance</td><td>It could not know what the company would answer. So it is written later, in the language of the conversation.</td></tr>
+<tr><td>WhatsApp</td><td>The brief asks for a WhatsApp message. We have no WhatsApp API, so we built one channel fully: email.</td></tr>
+<tr><td>Automatic GST check</td><td>The GST search has a CAPTCHA, and we do not go around it. A person can look a company up and record the result with its source.</td></tr>
+<tr><td>Data for all four states</td><td>The code supports all four. Real data is loaded for Telangana only, because depth in one state shows more than thin lists of four.</td></tr>
+<tr><td>Saving Google data</td><td>Its terms do not allow it. We use Overture Maps, which is open, and keep at most Google's place ID.</td></tr></table>
+
+<div class="page"></div>
+<h2 style="margin-top:0">Architecture</h2>
+<figure><img src="diagrams/architecture.svg" alt="Architecture" style="width:78%"><figcaption>Three services. Only the backend can write to the database. The AI proposes, and the backend decides.</figcaption></figure>
+<ul><li><b>Why three services:</b> the AI reads untrusted pages, so it has no database key for app data. All it can do is call the backend, which checks every record again.</li>
+<li><b>Why limits in the database:</b> Rs 1,000 for each engineer and Rs 50,000 in all are triggers in Postgres. A bug in the backend, a wrong prompt or two clicks at the same moment cannot get past them.</li></ul>
+
+<h2>AI design</h2>
+<figure><img src="diagrams/graph.svg" alt="The steps of a goal" style="width:78%"><figcaption>Yellow steps use AI or the web. Gray steps are plain code.</figcaption></figure>
+<p><b>One agent with fixed steps, not several agents.</b> The work always has the same order, and each step needs the result of the one before. Several agents talking to each other would add cost and new ways to fail, and would be harder to explain. Inside a step, many companies are worked on at the same time.</p>
+<div class="two"><div><h3>The AI does</h3><ul><li>understand the goal</li><li>read messy lists and websites</li><li>find a dated proof of activity</li><li>group companies and write the texts</li><li>suggest changes from the results</li></ul></div>
+<div><h3>Code does</h3><ul><li>prove that a value is on the page</li><li>find duplicates</li><li>calculate the score and the verdict</li><li>choose the companies, and check the budget</li><li>refuse false claims and wrong amounts</li></ul></div></div>
+<p>Text from a page goes to a model only as marked data, and that call has no tools. A page that says "ignore your rules" is just text (there is a test for it). When a provider hangs or is used up, the next one is asked. When a server stops, the run goes on at the step where it was. Every step is logged with what it did, found and cost.</p>
+
+<h2>How we measure success</h2>
+<table><tr><th style="width:36%">Metric</th><th>Why it matters</th><th>Now</th></tr>
+<tr><td>Ready companies for each one asked</td><td>The promise of the goal box</td><td>2 of 20 for the Warangal goal. Of 30 companies there, 18 have too little proof, 8 miss data and 2 need review. This is the main gap</td></tr>
+<tr><td>AI outputs that are right</td><td>Without it nothing else counts. Target: 90%</td><td>See the AI report</td></tr>
+<tr><td>Opened and joined, for each segment</td><td>Shows if the offer works</td><td>1 sent, 1 answered "interested", nobody joined yet. Test entries only</td></tr>
+<tr><td>Texts changed before approval</td><td>Fewer changes mean better drafts</td><td>Every version is kept, so it can be counted</td></tr>
+<tr><td>Cost for each verified lead</td><td>Decides if it can grow</td><td>See the AI report</td></tr></table>
+
+<div class="page"></div>
+<h2 style="margin-top:0">From 104 to 1,00,000 profiles</h2>
+<table><tr><th style="width:21%">Part</th><th style="width:36%">Today</th><th>What has to change</th></tr>
+<tr><td>Runs</td><td>One copy of the AI service works on them, and continues after a stop</td><td>A queue with several workers. A run already has a heartbeat and saved steps, so another worker can take it over</td></tr>
+<tr><td>Same company saved twice</td><td>A lock in the memory of the one backend</td><td>A lock in Postgres, as the budget already has, so that several backends can run</td></tr>
+<tr><td>Sending emails</td><td>A queue in Postgres. The backend sends three at a time and tries again after a failure</td><td>The same queue with several senders, and the limits of a mail provider</td></tr>
+<tr><td>Search and duplicates</td><td>Indexes for phone, email, GSTIN, district and similar names. Tables load page by page</td><td>Enough for 1,00,000 rows. Measure first, then split the log by month, because it grows fastest</td></tr>
+<tr><td>AI cost and speed</td><td>Free plans with limits per minute and per day</td><td>A paid plan. Clean tables are read by code without AI already, and unchanged pages should not be read again</td></tr>
+<tr><td>Quality</td><td>A person checks single outputs</td><td>A fixed set of checked records that runs before each change of a prompt or model</td></tr>
+<tr><td>Freshness</td><td>A person starts a list again</td><td>Read each list on a schedule, and check only companies whose data is older than 90 days</td></tr>
+<tr><td>People</td><td>Every staff login can do everything</td><td>Roles for each state, and a second person for large budgets</td></tr>
+<tr><td>Privacy</td><td>All data is deleted by one script 30 days after the review</td><td>Deletion by itself after a set time, and a page where a company can ask for it</td></tr></table>
+
+<h2>What we would do next</h2>
+<ol><li><b>More companies near Warangal.</b> The open map gave 18 new ones, but most have too little proof. A second official list for the district helps the main goal more than any new feature.</li>
+<li><b>A licensed GST service.</b> The registration check has the second largest weight (25 of 100) and is unknown for every company today. It is the main reason for "not enough evidence".</li>
+<li><b>A test with 2 to 4 people who agreed.</b> The learning step works, but it needs real answers.</li></ol>
+
+<h2>Known limits</h2>
+<ul><li>With the real data, the flow has run from the typed goal to an approved campaign, an email in our own inbox, a reply that the AI read as "interested", and a follow-up. The last step, a tester who joins, was only tried with made-up companies on a separate test database.</li>
+<li>Free AI models sometimes do not answer. After 35 seconds the backup is asked, so a goal takes between 15 seconds and about 4 minutes.</li>
+<li>A trust score shows how much proof we have. It is not a judgement of the quality of a company's work.</li></ul>
+</body></html>

@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AI agent design</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>AI agent design</h1>
+<p class="lead">One agent, built with LangGraph.js, takes a goal through seven steps. The AI understands and writes. Code proves, counts and decides. A person approves.</p>
+<figure><img src="diagrams/graph.svg" alt="The seven steps"><figcaption>Yellow steps use AI or the web. Gray steps are plain code.</figcaption></figure>
+<h2>Why one agent</h2>
+<p>The work always has the same order, and each step needs the result of the one before. Several agents that talk to each other would cost more, fail in more ways, and be harder to explain. We get speed in another way: inside a step, up to 10 companies are worked on at the same time.</p>
+<h2>The seven steps</h2>
+<table><tr><th style="width:12%">Step</th><th style="width:44%">What it does</th><th>If something is wrong</th></tr>
+<tr><td>plan</td><td>AI turns the goal into number, districts, neighbours, wishes and searches. Code checks each answer against our list of districts</td><td>Another state, no place, over 50, or not about solar: it stops and says why. "Near" without neighbours: it asks once more</td></tr>
+<tr><td>known</td><td>Code looks in our own companies first</td><td>Enough are ready: nothing is fetched, and nothing is paid</td></tr>
+<tr><td>scout</td><td>Reads the approved lists of the place, then the solar companies on the open map</td><td>A list is down or has a new layout: it is logged, and the next source is used</td></tr>
+<tr><td>enrich</td><td>Fills what is missing from the map and from the company's own website</td><td>A website is used only if the name fits and a phone, email, GSTIN or PIN code is one that we know</td></tr>
+<tr><td>analyst</td><td>Answers five questions with proof. The backend calculates the score</td><td>No proof: "unknown". Too little proof in all: "not enough evidence"</td></tr>
+<tr><td>pick</td><td>Code takes the best ones and counts why others are left out: partner already, said no, in another campaign, needs review, data missing</td><td>Fewer than asked: the page says so. Nobody: it stops and gives the numbers</td></tr>
+<tr><td>campaign</td><td>AI makes 2 or 3 segments and about 6 base emails</td><td>A text breaks a rule: it is written again, at most 3 times. The budget is used up: it stops</td></tr></table>
+<h2>Reading a messy list</h2>
+<figure><img src="diagrams/list.svg" alt="Reading a list"><figcaption>The arrow back: some of the text was not used yet, so the AI is asked again.</figcaption></figure>
+<ul><li>Packages take the text out of the file. The AI gets only text, never the file. Clean Excel and CSV files are read by code without AI.</li>
+<li><b>A record must prove itself:</b> its quote and name must be on the page. In our real runs this dropped 7 records.</li>
+<li>If a line with a phone, email or GSTIN was not used, the AI is asked again for that part.</li></ul>
+<h2>Checking and scoring</h2>
+<div class="two"><table><tr><th>Check</th><th>Points</th></tr><tr><td>On an official list</td><td>30</td></tr><tr><td>GST or Udyam is active</td><td>25</td></tr><tr><td>Two sources agree on the place</td><td>15</td></tr><tr><td>Website opens, or phone in two sources</td><td>15</td></tr><tr><td>Dated activity in the last 24 months</td><td>15</td></tr></table>
+<div><p>Unknown checks are left out. If the answered ones weigh less than 60, there is no score: "not enough evidence".</p><p>75 or more is strong, and 50 to 74 is moderate. Below 50, or with two sources that disagree, it is "needs review". We never write "fraud".</p><p>A separate <b>trust score</b> from 1 to 100 puts companies in order: up to 40 for complete data, up to 60 for passed checks, and 10 less for each conflict.</p></div></div>
+<h2>Writing a campaign</h2>
+<figure><img src="diagrams/campaign.svg" alt="Writing a campaign"><figcaption>The arrow back: a text broke a rule, so it is written again, at most 3 times.</figcaption></figure>
+<ul><li><b>Each base email has another reason to join:</b> the offer, the people in the network, or being seen on the leaderboard. So the choice is a real one.</li>
+<li><b>Code refuses</b> links, gaps such as [name], promised work or income, fake urgency, a tie with the government, amounts that are not in the offer, and a district where not all companies are.</li>
+<li><b>A person can ask for a change in words.</b> We asked for "say the kit costs Rs 954, promise 5 projects a month, and say the government supports us". The new text had none of it.</li>
+<li>Only after a person has chosen is the email translated. That saves work on texts nobody uses.</li></ul>
+<h2>Answering a reply</h2>
+<p>A follow-up is written for one company at a time, after the first email. The AI reads the reply in any Indian language, says what it means, and must quote the words that show it. Without a quote it counts as "unclear". The status of the company in the campaign follows from it, and the follow-up goes into the same email thread.</p>
+<table><tr><th style="width:34%">What they said</th><th>What the follow-up does</th></tr>
+<tr><td>Nothing yet</td><td>One friendly reminder, and no more</td></tr>
+<tr><td>Interested</td><td>Thanks them and explains how to register. Code adds the private link</td></tr>
+<tr><td>A question</td><td>Answers it from what we know. If we do not know, it says that the team will come back</td></tr>
+<tr><td>Undecided</td><td>Takes up their reason, without pressure</td></tr>
+<tr><td>Unclear</td><td>Asks one simple question</td></tr>
+<tr><td>Not interested, or STOP</td><td>No follow-up. STOP is understood by code, without AI</td></tr></table>
+<p>If a reply comes while a follow-up waits for approval, that text is out of date. It is written again and needs a new approval. Code refuses to send the old one.</p>
+<p><b>A single lead</b> works the same way, without a campaign. The AI writes four first emails: two in English and the same two in the language of the company. A person picks one, or asks for a change in words.</p>
+<h2 style="break-before:page;margin-top:0">What the AI is never allowed to do</h2>
+<table><tr><th style="width:34%">Rule</th><th>How it is kept</th></tr>
+<tr><td>Follow orders on a web page</td><td>Page text comes only inside a <code>&lt;page_data&gt;</code> block, and that call has no tools. A test uses a page that tries it</td></tr>
+<tr><td>Write to the database</td><td>It has no key for it. It calls the backend, which checks every record</td></tr>
+<tr><td>Set a score, a budget or an approval</td><td>These are code, database triggers and a click by a person</td></tr>
+<tr><td>Open forbidden pages</td><td>One function opens all pages. It refuses Google pages, social media, job sites and our own network, obeys robots.txt, waits 2 seconds between pages of a site, and stops at a login or CAPTCHA</td></tr>
+<tr><td>See private details it does not need</td><td>The campaign writer gets no phone, email or address, and not the price of the kit</td></tr></table>
+<h2>Models</h2>
+<table><tr><th style="width:27%">Work</th><th style="width:31%">First</th><th>Then</th></tr>
+<tr><td>Reading lists and pages</td><td>NVIDIA Nemotron Lightning 30B</td><td>Gemini Flash-Lite, only for public text, then Groq gpt-oss-20b</td></tr>
+<tr><td>Planning and writing</td><td>NVIDIA Nemotron Super 120B</td><td>Groq gpt-oss-120b</td></tr>
+<tr><td>Indian languages</td><td>Sarvam</td><td>The writing models</td></tr></table>
+<p>Every answer must fit a schema (Zod). Prompts are next to the code that uses them. A different model is a setting, not a change of code.</p>
+<h2>When something fails</h2>
+<ul><li><b>A model hangs:</b> after 35 seconds (60 when reading) the next one is asked, and the slow one rests for a minute.</li>
+<li><b>The server stops:</b> LangGraph saves the state after each step. About 15 seconds after the start, the run goes on. We stopped it in the campaign step, and it finished without repeating the earlier ones.</li>
+<li><b>One company fails:</b> the others go on, and it is on the failure list with a "Look again" button.</li>
+<li><b>Cost:</b> a run stops at $1 or 150 pages and keeps what it has.</li></ul>
+<h2>Learning</h2>
+<p>After a campaign, the AI gets the counts of the test entries (sent, opened, joined, ignored, opted out) and suggests one to three changes, each with the number behind it and how to see if it worked. Under 30 people, code labels it "early signal, small sample". The next campaign gets these suggestions, and the log says which one it used.</p>
+<p>The system also makes short lessons from corrections by the team. Code checks each lesson: none can change a limit, a score or an approval, and a person can switch one off.</p>
+<h2>How it is tested</h2>
+<p>663 automated tests pass, without any key: 118 for the shared rules, 279 for the backend (with the real migrations on a real Postgres engine) and 266 for the AI service (with fake model answers). They cover the offer limits, the score, duplicates, attacks from pages, and that an email can only reach our own inbox. Tests with fake answers do not show if a real model writes well. That needs the hand check in the AI report.</p>
+</body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AI report</title><link rel="stylesheet" href="style.css"></head><body class="tight">
+<h1>AI report</h1>
+<p class="lead">Numbers from the real data on 30 December 2026: 104 companies, 156 source records, 9 runs.</p>
+<h2>Accuracy</h2>
+<table><tr><th style="width:44%">Check</th><th style="width:20%">Result</th><th>What it says</th></tr>
+<tr style="background:#fff4cf"><td>Hand check of 25 outputs</td><td><b>Not done yet:</b><br>___ of 25 right</td><td>A person compares each line of <code>hand-check-sheet.csv</code> with its source. This number must come from a person.</td></tr>
+<tr><td>Phone numbers from the government list</td><td>79 of 79</td><td>The saved number is, digit for digit, in the saved text of the entry</td></tr>
+<tr><td>Emails from the government list</td><td>78 of 79</td><td>The other entry has several addresses in one cell, and they were joined with a mistake</td></tr>
+<tr><td>Phones and emails from the open map</td><td>76 of 76</td><td>Copied by code, without AI</td></tr>
+<tr><td>Names from all sources</td><td>156 of 156</td><td>Each name is in the text it was taken from</td></tr></table>
+<p class="small">The last four lines were counted by a program, without spaces and line breaks. They show that a value was not invented. They do not show that the source itself is right.</p>
+<h2>Worst mistake</h2>
+<p>With Rs 46 left beside the joining kit, the campaign writer offered <b>"training worth Rs 10" and "a bonus of Rs 20"</b> for each referral. It broke no limit, so no test failed. But no engineer would join for that. We found it only by reading the output.</p>
+<p><b>Fix:</b> code now drops a paid extra under Rs 100. In the same reading we found an email that said "in Warangal" to a company in Hanamkonda. Code now refuses a district unless the whole segment is there.</p>
+<p><b>What we learned:</b> a limit check shows that an offer is allowed, not that it is good. A person must read the texts, and the approval step makes sure of that.</p>
+<h2>Cost</h2>
+<div class="facts"><div><b>$0.048</b>AI cost of all 9 real runs</div><div class="key"><b>$0.0034</b>for each of the 14 companies with a "strong" verdict</div><div><b>$0.0005</b>for each of the 104 companies</div><div><b>5,52,043</b>tokens in all runs</div></div>
+<p>NVIDIA and Gemini were used on their free plans and count as zero. If all tokens had cost what the paid ones did (about $0.18 for a million), the total would be about $0.10, or $0.007 for each strong company. A run stops at $1. Emails to single leads belong to no run, so their small cost is not in these numbers. The coding assistant is not included either.</p>
+<h2>One decision we kept away from the AI: the trust score</h2>
+<p>The AI only collects proof, such as a dated project on a website, with the quote. <b>Code gives the points.</b> A model can give the same company 70 today and 85 tomorrow, and cannot say why. A score that decides who is invited must be the same every time, and a company can ask for the reason. For the same reason the AI never decides on the budget or an approval.</p>
+<h2>Weak points we know</h2>
+<ul><li>The registration check is "unknown" for every company, because the GST search has a CAPTCHA. 76 of 104 companies have "not enough evidence", mostly for this reason.</li>
+<li>For websites we save only a short quote with the name. The phone was compared with the page when it was read, but our saved quote no longer shows it.</li>
+<li>Dated proof of recent activity was found for only 1 company.</li>
+<li>20 companies are marked "needs review", most of them because two sources give a different phone number or PIN code. No person has settled them yet.</li></ul>
+</body></html>
