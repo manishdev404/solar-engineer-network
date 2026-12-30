@@ -63,11 +63,15 @@ sudo -u "$OWNER" -H bash -c 'cd "$1" && npm ci -w shared -w backend -w ai --incl
 echo "== Address of the server"
 mkdir -p /etc/testabc /var/lib/testabc
 if [ ! -f /etc/testabc/duckdns ] || ! grep -q "domains=$NAME&" /etc/testabc/duckdns; then
-  read -rsp "DuckDNS token (not shown while you paste it): " TOKEN; echo
-  [[ $TOKEN =~ ^[A-Za-z0-9-]+$ ]] || stop "That is not a DuckDNS token."
-  (umask 077; echo "url = \"https://www.duckdns.org/update?domains=$NAME&token=$TOKEN&ip=\"" > /etc/testabc/duckdns)
+  read -rsp "DuckDNS token (not shown while you paste it, empty: later): " TOKEN || true; echo
+  if [ -n "$TOKEN" ]; then
+    [[ $TOKEN =~ ^[A-Za-z0-9-]+$ ]] || stop "That is not a DuckDNS token."
+    (umask 077; echo "url = \"https://www.duckdns.org/update?domains=$NAME&token=$TOKEN&ip=\"" > /etc/testabc/duckdns)
+  fi
 fi
-if [ "$(curl -fsS -K /etc/testabc/duckdns)" != OK ]; then
+if [ ! -f /etc/testabc/duckdns ]; then
+  echo "NOTE: Without the token, the address stops working after the server was stopped and started. Run this again to add it."
+elif [ "$(curl -fsS -K /etc/testabc/duckdns)" != OK ]; then
   rm -f /etc/testabc/duckdns
   stop "DuckDNS did not accept the name or the token. Run this again."
 fi
@@ -104,6 +108,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+ExecCondition=/usr/bin/test -f /etc/testabc/duckdns
 ExecStart=/usr/bin/curl -fsS -m 30 -K /etc/testabc/duckdns
 UNIT
 cat > /etc/systemd/system/testabc-address.timer <<'UNIT'
