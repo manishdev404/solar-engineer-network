@@ -1,0 +1,5 @@
+.card { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.card.chosen { border: 2px solid #111; }
+.subject { font-size: 1rem; font-weight: 700; }
+.body { flex: 1; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { padding-top: 8px; border-top: 1px solid #e3e3e3; }

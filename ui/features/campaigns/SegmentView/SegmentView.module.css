@@ -1,0 +1,5 @@
+/* Quieter than the tabs of the segments above, so that the two are not mixed up. */
+.parts { margin: 14px 0 16px; border-bottom: 1px solid #ccc; }
+.parts > div { gap: 0 4px; margin: 0; }
+.parts button { padding: 8px 12px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: #555; }
+.parts button[aria-pressed=true] { border-color: #111; background: none; color: #111; }

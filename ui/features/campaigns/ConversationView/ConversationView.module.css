@@ -1,0 +1,9 @@
+.view { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px; align-items: start; }
+.list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.list button { display: block; width: 100%; padding: 10px 12px; border-color: transparent; background: none; text-align: left; }
+.list button[aria-pressed=true] { border-color: #111; background: #fff; }
+.list strong { display: block; overflow-wrap: anywhere; }
+.todo { font-weight: 600; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0 0 14px; }
+.head h2 { margin: 0; }
+@media (max-width: 720px) { .view { grid-template-columns: minmax(0, 1fr); } }

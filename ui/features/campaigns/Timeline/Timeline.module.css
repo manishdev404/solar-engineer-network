@@ -1,0 +1,8 @@
+.line { margin: 0; padding: 0 0 0 20px; list-style: none; border-left: 2px solid #ddd; }
+.line li { position: relative; margin: 0 0 14px; }
+.line li::before { content: ""; position: absolute; left: -27px; top: 5px; width: 12px; height: 12px; border: 2px solid #111; border-radius: 50%; background: #111; }
+.line .in::before { background: #fff; }
+.line summary { cursor: pointer; }
+.in .body { background: #efefef; }
+.body { margin: 8px 0 0; padding: 12px 14px; border: 1px solid #e3e3e3; border-radius: 8px; background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reading { margin: 6px 0 0; }

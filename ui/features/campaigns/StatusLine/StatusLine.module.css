@@ -1,0 +1,2 @@
+.line { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 14px; padding: 0; list-style: none; color: #555; }
+.line strong { color: #111; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
