@@ -1,0 +1,22 @@
+{
+  "name": "test-abc-engineer-network",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "shared",
+    "backend",
+    "ai",
+    "ui"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail -n backend,ai,ui -c blue,magenta,green \"npm run dev -w backend\" \"npm run dev -w ai\" \"npm run dev -w ui\"",
+    "typecheck": "concurrently -g -m 2 -n shared,backend,ai,ui \"npm run typecheck -w shared\" \"npm run typecheck -w backend\" \"npm run typecheck -w ai\" \"npm run typecheck -w ui\"",
+    "test": "concurrently -g -m 2 -n shared,backend,ai \"npm run test -w shared\" \"npm run test -w backend\" \"npm run test -w ai\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

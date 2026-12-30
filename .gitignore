@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+.env*
+!.env.example
+
+# The copy of the open map (Overture Maps). It is downloaded again when it is missing.
+.cache/

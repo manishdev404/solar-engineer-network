@@ -1,0 +1,12 @@
+node_modules/
+*.log
+*.tsbuildinfo
+
+# Secrets stay on this computer. Only the example is shared.
+.env*
+!.env.example
+
+.next/
+out/
+coverage/
+next-env.d.ts

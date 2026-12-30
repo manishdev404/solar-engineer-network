@@ -1,0 +1,13 @@
+node_modules/
+*.log
+*.tsbuildinfo
+
+# Secrets stay on this computer. Only the example is shared.
+.env*
+!.env.example
+
+dist/
+coverage/
+
+# The copy of the open map (Overture Maps). It is downloaded again when it is missing.
+.cache/

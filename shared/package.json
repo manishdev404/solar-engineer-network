@@ -1,0 +1,19 @@
+{
+  "name": "@testabc/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --maxWorkers=2"
+  },
+  "dependencies": {
+    "@devzoy/indian-pincode": "^2.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

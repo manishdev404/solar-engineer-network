@@ -1,0 +1,5 @@
+# Lock files that Word, Excel and PowerPoint leave behind
+~$*
+*.tmp
+*.log
+node_modules/

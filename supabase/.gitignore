@@ -1,0 +1,6 @@
+# Files of the Supabase command line tool
+.branches/
+.temp/
+
+.env*
+!.env.example
