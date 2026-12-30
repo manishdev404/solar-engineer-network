@@ -1,0 +1,5 @@
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 1px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; background: #ddd; }
+.numbers > div { min-width: 0; padding: 8px 12px; background: #fff; }
+.numbers dt { color: #555; font-size: .75rem; }
+.numbers dd { margin: 0; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+.numbers small { display: block; color: #555; font-size: .75rem; font-weight: 400; }

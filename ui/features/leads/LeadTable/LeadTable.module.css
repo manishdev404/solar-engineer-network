@@ -1,0 +1,5 @@
+.table td { font-size: .85rem; line-height: 1.35; }
+.table a { font-weight: 600; }
+.table .contact { white-space: nowrap; }
+/* Two lines are enough to know the place. The company's page has the whole address. */
+.address { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 15em; color: #555; }

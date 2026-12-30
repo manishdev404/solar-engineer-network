@@ -1,0 +1,9 @@
+.groups { columns: 2 260px; column-gap: 24px; }
+.group { margin-bottom: 12px; break-inside: avoid; }
+.group h3 { margin: 0 0 2px; font-size: .8rem; }
+.group dl { margin: 0; }
+.group dl > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 0 10px; padding: 3px 0; border-top: 1px solid #eee; font-size: .85rem; }
+.group dt { color: #555; }
+.group dd { margin: 0; overflow-wrap: anywhere; }
+.alone { grid-column: 1 / -1; }
+.gaps { margin: 2px 0 0; color: #757575; font-size: .75rem; }

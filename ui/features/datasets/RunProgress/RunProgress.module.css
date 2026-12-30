@@ -1,0 +1,10 @@
+.stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.stages li { flex: 1 1 140px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; color: #555; }
+.stages li.done { background: #e5e5e5; color: #111; }
+.stages li.now { background: #111; border-color: #111; color: #fff; font-weight: 600; }
+.stages small { display: block; font-weight: 400; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.columns h2 { margin-top: 8px; }
+.list { max-height: 320px; overflow: auto; border: 1px solid #ddd; border-radius: 8px; }
+.activity { margin: 0; padding: 0; list-style: none; }
+.activity li { padding: 5px 0; border-bottom: 1px solid #e3e3e3; }

@@ -1,0 +1,7 @@
+.title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .title h2 { margin: 0; }
+.facts { margin: 0; }
+.facts > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0 10px; padding: 4px 0; border-top: 1px solid #eee; }
+.facts > div:first-child { border-top: 0; }
+.facts dt { color: #555; font-size: .85rem; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.from { color: #757575; font-size: .75rem; }

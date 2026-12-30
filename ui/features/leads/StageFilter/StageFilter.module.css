@@ -1,0 +1,4 @@
+.stages { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+.stages button { padding: 4px 10px; border-color: #ccc; font-size: .85rem; }
+.stages b { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.stages button[aria-pressed="true"] { background: #111; border-color: #111; color: #fff; }

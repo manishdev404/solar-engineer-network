@@ -1,0 +1,2 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 12px; align-items: end; }
+.check { padding-bottom: 7px; }

@@ -1,0 +1,4 @@
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { padding: 5px 0; border-top: 1px solid #e3e3e3; overflow-wrap: anywhere; }
+.list li:first-child { border-top: 0; padding-top: 0; }
+.name { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
