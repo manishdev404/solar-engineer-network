@@ -237,3 +237,11 @@ drop schema if exists langgraph cascade;
 ```
 
 Then empty and delete the `dataset-files` bucket under Storage.
+
+## License
+
+Copyright 2026 Manish Kumar. The code is under the [PolyForm Noncommercial License 1.0.0](LICENSE): study, research and other noncommercial use is allowed, commercial use is not.
+
+The reviewers of this assignment may also run the code to assess it.
+
+The license covers only the code of this project. The packages it uses, the data and the assignment document keep their own terms.
