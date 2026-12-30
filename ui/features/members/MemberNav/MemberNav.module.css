@@ -1,0 +1,6 @@
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 10px 16px; background: #111; color: #fff; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 600; }
+.bar a { padding: 6px 10px; border-radius: 6px; color: #bdbdbd; text-decoration: none; }
+.bar a:hover { background: #2a2a2a; color: #fff; }
+.bar a[aria-current] { background: #fff; color: #111; font-weight: 600; }
+.bar a:focus-visible { outline: 2px solid #fff; }
