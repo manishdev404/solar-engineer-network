@@ -16,7 +16,7 @@
 <li><b>"Not enough evidence" is a normal result.</b> 101 of 129 companies have it today. A missing record on an old list proves nothing against a company.</li>
 <li><b>One base email for a segment.</b> The AI writes about six in all; a person picks one for each segment. Code adds the name, the private link and the way to opt out. So a person approves the exact words, not a sample.</li>
 <li><b>A follow-up answers what the company said.</b> It is written after the first email, from the whole conversation. A yes gets the way to register, a question gets its answer, and a no gets nothing.</li>
-<li><b>The same joining kit for every partner</b> (Rs 954, under the limit of Rs 1,000). Its price is never shown. With Rs 50,000 this covers 52 engineers, and the system says so before it writes.</li>
+<li><b>The same joining kit for every partner</b> (Rs 954, under the limit of Rs 1,000). Its price is never shown. With Rs 1,00,000 this covers 104 engineers, and the system says so before it writes.</li>
 <li><b>A lead is a company, not a contract.</b> A company found in several lists is one lead with several contracts.</li></ul>
 
 <h2>What we cut, and why</h2>
@@ -32,7 +32,7 @@
 <h2 style="margin-top:0">Architecture</h2>
 <figure><img src="diagrams/architecture.svg" alt="Architecture" style="width:78%"><figcaption>Three services. Only the backend can write to the database. The AI proposes, and the backend decides.</figcaption></figure>
 <ul><li><b>Why three services:</b> the AI reads untrusted pages, so it has no database key for app data. All it can do is call the backend, which checks every record again.</li>
-<li><b>Why limits in the database:</b> Rs 1,000 for each engineer and Rs 50,000 in all are triggers in Postgres. A bug in the backend, a wrong prompt or two clicks at the same moment cannot get past them.</li></ul>
+<li><b>Why limits in the database:</b> Rs 1,000 for each engineer and Rs 1,00,000 in all are triggers in Postgres. A bug in the backend, a wrong prompt or two clicks at the same moment cannot get past them.</li></ul>
 
 <p><b>Where it runs:</b> the screens on Vercel, the backend and the AI service on one small AWS server in Mumbai, the database on Supabase.</p>
 

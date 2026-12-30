@@ -13,7 +13,7 @@ Needs Node 22 or newer.
 ## Set up
 
 1. `npm install`
-2. In the Supabase SQL editor, run the files in `supabase/migrations` one after the other, from `001_init.sql` to `017_email_queue.sql`. Run each one once. `007` also moves the list entries that are already saved into the new `contracts` table.
+2. In the Supabase SQL editor, run the files in `supabase/migrations` one after the other, from `001_init.sql` to `018_total_budget.sql`. Run each one once. `007` also moves the list entries that are already saved into the new `contracts` table.
 3. In Supabase Auth, turn off public sign-ups and create one user for each staff member. Every user who can log in has full staff access.
 4. Copy `.env.example` to `.env` in `backend`, `ai` and `ui`, and fill in the values. Each file explains its values. `INTERNAL_API_KEY` must be the same in `backend` and `ai`.
 5. `npm run dev`

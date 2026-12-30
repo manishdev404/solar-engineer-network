@@ -52,9 +52,9 @@ it("counts the kit and the rewards of a campaign together, in both orders", asyn
   await expect(give(third)).rejects.toThrow("HAS_A_KIT");
 });
 
-it("keeps campaigns and kits together inside Rs 50,000", async () => {
+it("keeps campaigns and kits together inside Rs 1,00,000", async () => {
   await setKit(1000);
-  await approve(await campaign(1000, 48));
+  await approve(await campaign(1000, 98));
   await give(await member());
   const last = await campaign(500, 3);
   await expect(approve(last)).rejects.toThrow("OVER_TOTAL_BUDGET");

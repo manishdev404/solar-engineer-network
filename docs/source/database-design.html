@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Database design</title><link rel="stylesheet" href="style.css"></head><body>
 <h1>Database design</h1>
 <p class="lead">One Postgres database (Supabase) with 30 tables and 2 views. It stores companies with their proof, campaigns with every version, and members with their consent. It also enforces the rules that must never break.</p>
-<div class="facts"><div class="key"><b>Rs 1,000</b>at most for each engineer, enforced here</div><div><b>Rs 50,000</b>at most in all, enforced here</div><div><b>9</b>triggers guard money, sending and approval</div><div><b>17</b>migrations, in <code>supabase/migrations</code></div></div>
+<div class="facts"><div class="key"><b>Rs 1,000</b>at most for each engineer, enforced here</div><div><b>Rs 1,00,000</b>at most in all, enforced here</div><div><b>9</b>triggers guard money, sending and approval</div><div><b>18</b>migrations, in <code>supabase/migrations</code></div></div>
 <h2>Ideas behind it</h2>
 <ul><li><b>Proof is stored next to the value.</b> Every source of a company is a row with its link and its words. If two sources disagree, both stay.</li>
 <li><b>A company and its contracts are separate.</b> The same company in five lists is one lead with five contracts.</li>
@@ -50,7 +50,7 @@
 <h2>Rules that the database enforces</h2>
 <table><tr><th style="width:31%">Rule</th><th style="width:33%">Where</th><th>Error code</th></tr>
 <tr><td>At most Rs 1,000 for one engineer</td><td>campaigns, joining_kit, kits_given, rewards_issued</td><td><code>OVER_PER_ENGINEER_LIMIT</code></td></tr>
-<tr><td>At most Rs 50,000 in all</td><td>campaigns, kits_given</td><td><code>OVER_TOTAL_BUDGET</code></td></tr>
+<tr><td>At most Rs 1,00,000 in all</td><td>campaigns, kits_given</td><td><code>OVER_TOTAL_BUDGET</code></td></tr>
 <tr><td>A campaign starts as a draft, and only an approved one is sent</td><td>campaigns, messages</td><td><code>CAMPAIGN_MUST_START_AS_DRAFT</code>, <code>NOT_APPROVED</code></td></tr>
 <tr><td>Approved texts and offers cannot change</td><td>campaigns, campaign_templates</td><td><code>APPROVED_CAMPAIGN_IS_LOCKED</code></td></tr>
 <tr><td>A real company never gets a message</td><td>messages, lead_emails</td><td><code>REAL_BUSINESS_CANNOT_BE_MESSAGED</code></td></tr>

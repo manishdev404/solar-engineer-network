@@ -1,7 +1,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createTestDb, migrationSql } from "../testDb/testDb";
+import { createTestDb, migrationFiles, migrationSql } from "../testDb/testDb";
 
 const USER = "00000000-0000-4000-8000-000000000001";
 const INSERT = `insert into campaigns (segment_name, segment_reason, angle, rewards, offer_reason, engineer_count)
@@ -35,14 +35,14 @@ describe("offer limits", () => {
   });
   it("refuses Rs 1,001 per engineer", () =>
     expect(addCampaign(offer(600, 401), 1)).rejects.toThrow("OVER_PER_ENGINEER_LIMIT"));
-  it("allows exactly Rs 50,000 in total", async () => {
-    await approve((await addCampaign(offer(1000), 30)).id);
-    await approve((await addCampaign(offer(1000), 20)).id);
+  it("allows exactly Rs 1,00,000 in total", async () => {
+    await approve((await addCampaign(offer(1000), 60)).id);
+    await approve((await addCampaign(offer(1000), 40)).id);
   });
-  it("refuses Rs 50,001 in total", async () => {
-    await approve((await addCampaign(offer(1000), 30)).id);
-    await approve((await addCampaign(offer(1000), 19)).id);
-    const last = await addCampaign(offer(7), 143); // 49,000 + 1,001
+  it("refuses Rs 1,00,001 in total", async () => {
+    await approve((await addCampaign(offer(1000), 60)).id);
+    await approve((await addCampaign(offer(1000), 39)).id);
+    const last = await addCampaign(offer(7), 143); // 99,000 + 1,001
     await expect(approve(last.id)).rejects.toThrow("OVER_TOTAL_BUDGET");
   });
   it.each([-1, 10.5])("refuses an amount of %s", (amount) =>
@@ -81,7 +81,7 @@ describe("sending", () => {
 
 // In-memory Postgres has one connection, so a real race needs a real, empty database.
 const url = process.env.TEST_DATABASE_URL;
-it.skipIf(!url)("two approvals at the same time cannot pass Rs 50,000 together", async () => {
+it.skipIf(!url)("two approvals at the same time cannot pass Rs 1,00,000 together", async () => {
   const schema = `test_abc_${Date.now()}`;
   const connect = async () => {
     const client = new pg.Client({ connectionString: url });
@@ -95,8 +95,10 @@ it.skipIf(!url)("two approvals at the same time cannot pass Rs 50,000 together",
     await admin.query(`create schema ${schema}`);
     // Everything after this heading changes the public schema, which is not ours here.
     await admin.query(migrationSql.split("ACCESS\n")[0] ?? "");
+    // The total of today. Its part about kits needs tables that are not in this schema.
+    await admin.query(migrationFiles().find((sql) => sql.includes("018_total_budget.sql"))!.split("KITS\n")[0]!);
     const ids: string[] = [];
-    for (let i = 0; i < 2; i++) ids.push((await admin.query(INSERT, [offer(1000), 30])).rows[0].id);
+    for (let i = 0; i < 2; i++) ids.push((await admin.query(INSERT, [offer(1000), 60])).rows[0].id);
     const results = await Promise.allSettled([a.query(APPROVE, [ids[0], USER]), b.query(APPROVE, [ids[1], USER])]);
     expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
   } finally {

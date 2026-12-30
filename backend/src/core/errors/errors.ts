@@ -11,7 +11,7 @@ export class AppError extends Error {
 
 const DB_RULES: Record<string, string> = {
   OVER_PER_ENGINEER_LIMIT: "The offer is more than Rs 1,000 per engineer.",
-  OVER_TOTAL_BUDGET: "This would take approved campaigns over the Rs 50,000 total budget.",
+  OVER_TOTAL_BUDGET: "This would take approved campaigns over the Rs 1,00,000 total budget.",
   OVER_CAMPAIGN_BUDGET: "This reward is more than the campaign has left.",
   NOT_APPROVED: "This campaign has not been approved.",
   REAL_BUSINESS_CANNOT_BE_MESSAGED: "Only testers can receive messages. This is a real business.",

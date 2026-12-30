@@ -21,7 +21,7 @@ const segment = (companies: number[], over: object = {}) => ({ name: `S${compani
 let n = 0;
 const LONG = "They can ask other members how they solve a problem on a roof, and tell what has worked for them. ".repeat(4);
 const email = (more = "") => ({ angle: `Reason ${++n}`, subject: `Subject ${n}`, body: `We are building network number ${n} of solar engineers in your district. ${LONG}${more}` });
-const context = (over: object = {}) => api.context.mockResolvedValue({ costUsd: 0, remainingBudget: 50_000, campaignCount: 0, learnings: [], kit: { items: ["Cap"], cost: 954 }, ...over });
+const context = (over: object = {}) => api.context.mockResolvedValue({ costUsd: 0, remainingBudget: 100_000, campaignCount: 0, learnings: [], kit: { items: ["Cap"], cost: 954 }, ...over });
 const run = (goal = "Find 4 installers") => campaignNode({ runId: "r", goal } as State);
 const saved = () => api.saveCampaign.mock.calls.at(-1)![1];
 /** Answers by the kind of question, because the emails of all segments are asked for at the same time. */
@@ -51,7 +51,7 @@ it("splits one group by a fact, and in halves when all are alike", () => {
 });
 
 it("keeps the paid extras inside what is left next to the kit", () => {
-  expect(roomForExtras(954, 50_000, 4)).toBe(46);
+  expect(roomForExtras(954, 100_000, 4)).toBe(46);
   expect(roomForExtras(954, 3900, 4)).toBe(21);
   expect(fitExtras([{ kind: "training", amount: 30 }, { kind: "referral_bonus", amount: 20 }, { kind: "faster_payment", amount: 500 }, { kind: "training", amount: 1 }], 46))
     .toEqual([{ kind: "training", amount: 0 }, { kind: "faster_payment", amount: 0 }]);

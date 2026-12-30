@@ -70,9 +70,9 @@ it("keeps room for the kits when a campaign gives paid extras", async () => {
   await expect(reward(1)).rejects.toThrow(/OVER_/);
 });
 
-it("still refuses more than Rs 1,000 for one engineer and Rs 50,000 in total", async () => {
+it("still refuses more than Rs 1,000 for one engineer and Rs 1,00,000 in total", async () => {
   await expect(campaign([KIT, { kind: "training", amount: 47 }], 1)).rejects.toThrow("OVER_PER_ENGINEER_LIMIT");
-  await campaign([KIT], 52);
+  await campaign([KIT], 104);
   await expect(campaign([KIT], 1)).rejects.toThrow("OVER_TOTAL_BUDGET");
 });
 

@@ -88,7 +88,7 @@ export async function campaignNode({ runId, goal }: State): Promise<Update> {
   // The money decides how many can be invited, before anything is written.
   const affordable = kit.cost > 0 ? Math.floor(Math.max(0, remainingBudget) / kit.cost) : chosen.length;
   if (affordable === 0) {
-    return { stopReason: `The companies are found, but the budget is used up: Rs ${remainingBudget.toLocaleString("en-IN")} of Rs 50,000 is left, and that is not enough for one engineer. End or change another campaign first.` };
+    return { stopReason: `The companies are found, but the budget is used up: Rs ${remainingBudget.toLocaleString("en-IN")} of Rs 1,00,000 is left, and that is not enough for one engineer. End or change another campaign first.` };
   }
   const leads = chosen.slice(0, affordable);
   if (leads.length < chosen.length) {

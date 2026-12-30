@@ -63,7 +63,7 @@ goalRoutes.post("/runs/:id/campaign", async (req, res) => {
   const [left, kit] = await Promise.all([remainingBudget(), readKit()]);
   const cost = kit.items.length > 0 ? kitCost(kit) : 0;
   if (left < cost) {
-    throw new AppError(409, "OVER_TOTAL_BUDGET", `A campaign cannot be made now: Rs ${left.toLocaleString("en-IN")} of Rs 50,000 is left, and one engineer costs Rs ${cost.toLocaleString("en-IN")}. The companies stay saved with this goal.`);
+    throw new AppError(409, "OVER_TOTAL_BUDGET", `A campaign cannot be made now: Rs ${left.toLocaleString("en-IN")} of Rs 1,00,000 is left, and one engineer costs Rs ${cost.toLocaleString("en-IN")}. The companies stay saved with this goal.`);
   }
   // The status filter lets only one of two clicks through.
   const mine = await maybe(db().from("runs").update({ status: "queued", error: null, finished_at: null, heartbeat_at: new Date().toISOString() })

@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(createFetcher).mockReturnValue(fakeFetcher({ [good.url]: fixture("vendors.html"), [bad.url]: { fail: "http_500" } }));
-  api.context.mockResolvedValue({ costUsd: 0, remainingBudget: 50_000, campaignCount: 0, learnings: [], kit: { items: ["Cap"], cost: 954 } });
+  api.context.mockResolvedValue({ costUsd: 0, remainingBudget: 100_000, campaignCount: 0, learnings: [], kit: { items: ["Cap"], cost: 954 } });
   api.known.mockResolvedValue({ ready: 0, asked: 1, readyIds: [], place: "Warangal, Telangana" });
   api.pick.mockResolvedValue(picked(1, 3));
   api.updateRun.mockResolvedValue(undefined);
@@ -86,7 +86,7 @@ it("fetches nothing when our own database has enough", async () => {
 
 it("uses only the chosen lists, and never fetches more", async () => {
   api.known.mockResolvedValue({ ready: 1, asked: 50, readyIds: ["1"], place: "TGREDCO" });
-  api.context.mockResolvedValue({ costUsd: 0, remainingBudget: 50_000, campaignCount: 1, learnings: [], kit: { items: [], cost: 0 } });
+  api.context.mockResolvedValue({ costUsd: 0, remainingBudget: 100_000, campaignCount: 1, learnings: [], kit: { items: [], cost: 0 } });
   model.mockResolvedValue({ ...plan, isSolarGoal: false, count: null, districts: [], state: null });
   await trackRun("run-5", () => runGoal("run-5", "Invite these", "TGREDCO", async () => buildGraph(new MemorySaver())));
   expect(lastUpdate()).toEqual({ status: "completed" });

@@ -21,7 +21,7 @@ export function KitView() {
     <>
       <h1>Joining kit</h1>
       <p className="muted">Every company that registers gets this kit, and the welcome email names what is in it. The prices are only for our team: no email shows them.
-        The kit counts towards Rs 1,000 per engineer and Rs 50,000 in total.</p>
+        The kit counts towards Rs 1,000 per engineer and Rs 1,00,000 in total.</p>
       <form className="card" onSubmit={(event) => {
         event.preventDefault();
         void run(async () => { await api.saveKit(parseForm(kitSchema, kit)); await reload(); clear(); });
