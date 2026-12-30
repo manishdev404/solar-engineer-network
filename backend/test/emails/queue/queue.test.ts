@@ -1,10 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { sendToTestInbox } from "../../../src/modules/campaigns/mailer/mailer";
+import { sendToTestInbox, testInbox } from "../../../src/modules/campaigns/mailer/mailer";
 import { resumeQueue, retryEmail, workQueue } from "../../../src/modules/emails/queue/queue";
 import type { Tables } from "../../helpers/fakeDb/fakeDb";
 
 const tables = vi.hoisted((): Tables => ({}));
-vi.mock("../../../src/modules/campaigns/mailer/mailer", () => ({ sendToTestInbox: vi.fn() }));
+vi.mock("../../../src/modules/campaigns/mailer/mailer", () => ({ sendToTestInbox: vi.fn(), testInbox: vi.fn(() => "us@test.example") }));
 vi.mock("../../../src/core/db/db", async () => {
   const { fakeDb, plainAnswers } = await import("../../helpers/fakeDb/fakeDb");
   return { db: () => fakeDb(tables), ...plainAnswers };
@@ -69,4 +69,14 @@ it("goes on after a stop of the server, and leaves emails from before the queue 
   await workQueue();
   expect(mail).toHaveBeenCalledTimes(1);
   expect(states()).toEqual(["sent", null, "sent"]);
+});
+
+it("leaves the emails alone on a server without email settings", async () => {
+  vi.mocked(testInbox).mockReturnValue(null);
+  tables.lead_emails = [email("a"), email("b", { delivery: "sending" })];
+  await resumeQueue();
+  await workQueue();
+  expect(mail).not.toHaveBeenCalled();
+  expect(tables.lead_emails).toMatchObject([{ delivery: "queued", delivery_tries: 0 }, { delivery: "sending" }]);
+  vi.mocked(testInbox).mockReturnValue("us@test.example");
 });

@@ -1,6 +1,6 @@
 import { db, maybe, must } from "../../../core/db/db";
 import { AppError } from "../../../core/errors/errors";
-import { sendToTestInbox } from "../../campaigns/mailer/mailer";
+import { sendToTestInbox, testInbox } from "../../campaigns/mailer/mailer";
 import { type ThreadEmail, threadIds } from "../thread/thread";
 
 /** A mail server allows only a few connections at the same time. */
@@ -44,6 +44,8 @@ async function sendOne(email: Waiting): Promise<boolean> {
 }
 
 async function work(): Promise<void> {
+  // A server without email settings leaves the emails to one that has them. Both can use the same database.
+  if (!testInbox()) return;
   for (;;) {
     const waiting = await must(db().from("lead_emails").select("id, business_id, subject, body, message_id, sent_at, delivery_tries, businesses(name, opted_out_at)")
       .eq("delivery", "queued").order("sent_at").limit(AT_ONCE)) as unknown as Waiting[];
@@ -73,7 +75,7 @@ export function nudgeQueue(): void {
 }
 
 /** After a start: what was being sent when the server stopped is sent again. It keeps its message id, so it is the same email. */
-export const resumeQueue = () => maybe(db().from("lead_emails").update({ delivery: "queued" }).eq("delivery", "sending"));
+export const resumeQueue = async () => testInbox() && maybe(db().from("lead_emails").update({ delivery: "queued" }).eq("delivery", "sending"));
 
 /** A person asks for another try. */
 export async function retryEmail(id: string): Promise<void> {
