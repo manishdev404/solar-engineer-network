@@ -5,6 +5,7 @@ import { type DuckDBConnection, DuckDBInstance } from "@duckdb/node-api";
 import type { StateName } from "@testabc/shared";
 import type { Log } from "../../../core/log/log";
 import { messageOf } from "../../../core/util/util";
+import { mapMemory } from "../mapMemory/mapMemory";
 
 /** Overture Maps publishes open files with every place in the world. We copy the places of one state, once, and search that copy. */
 const BUCKET = "overturemaps-us-west-2";
@@ -51,7 +52,7 @@ export async function saveRows(connection: DuckDBConnection, select: string, fil
 async function download(state: StateName, release: string, file: string): Promise<void> {
   const [west, south, east, north] = BOXES[state];
   // Many threads, because each one mostly waits for the network.
-  const instance = await DuckDBInstance.create(":memory:", { memory_limit: "800MB", threads: "12" });
+  const instance = await DuckDBInstance.create(":memory:", mapMemory({ memory_limit: "800MB", threads: "12" }));
   const connection = await instance.connect();
   const timer = setTimeout(() => connection.interrupt(), MAX_DOWNLOAD_MS);
   try {

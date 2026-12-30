@@ -3,6 +3,7 @@ import { type StateName, turns } from "@testabc/shared";
 import type { Log } from "../../../core/log/log";
 import { companyWords } from "../companyName/companyName";
 import { mapFile, quoted } from "../mapFile/mapFile";
+import { mapMemory } from "../mapMemory/mapMemory";
 import { hostOf, type Known, type Match, matchByContact, matchByName } from "../matchPlace/matchPlace";
 import { last10, type MapPlace, mapPlaceSchema, ownWebsite } from "../placeRecord/placeRecord";
 
@@ -29,7 +30,7 @@ export interface OpenMap {
 /** Searches in the copy of the map on this computer, so it costs nothing and sends nothing about a company to anyone. */
 export async function openMap(state: StateName, log: Log): Promise<OpenMap> {
   const file = quoted(await mapFile(state, log));
-  const instance = await DuckDBInstance.create(":memory:", { memory_limit: "1GB", threads: "2" });
+  const instance = await DuckDBInstance.create(":memory:", mapMemory({ memory_limit: "1GB", threads: "2" }));
   const connection = await instance.connect();
   await connection.run(`CREATE TABLE keys AS SELECT ${KEYS} FROM read_parquet(${file}) WHERE status IS DISTINCT FROM 'permanently_closed'`);
 

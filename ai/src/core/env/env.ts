@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mapMemoryShape } from "../../tools/overture/mapMemory/mapMemory";
 import { atOnceShape } from "../atOnce/atOnce";
 
 const price = z.coerce.number().min(0);
@@ -35,6 +36,7 @@ const envSchema = z.object({
   MAX_COST_PER_RUN_USD: z.coerce.number().positive().default(1),
   MAX_PAGES_PER_RUN: z.coerce.number().int().positive().default(150),
   ...atOnceShape,
+  ...mapMemoryShape,
   /** Without it, the Places fallback is skipped and the log says so. */
   GOOGLE_PLACES_API_KEY: z.string().optional(),
 }).superRefine((env, ctx) => {
